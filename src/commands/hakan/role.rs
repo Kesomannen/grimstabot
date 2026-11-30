@@ -1,6 +1,6 @@
 use serenity::all::{
     Color, CommandInteraction, Context, CreateCommand, CreateEmbed, CreateInteractionResponse,
-    CreateInteractionResponseMessage, RoleId,
+    CreateInteractionResponseMessage,
 };
 
 use crate::{hakan, AppState};
@@ -10,11 +10,11 @@ pub fn register() -> CreateCommand {
         .description("Få rollen för håkanälskare eller ta bort den från dig själv.")
 }
 
-#[tracing::instrument]
+#[tracing::instrument(skip_all)]
 pub async fn run(
     interaction: &CommandInteraction,
     ctx: &Context,
-    state: &AppState,
+    _state: &AppState,
 ) -> anyhow::Result<()> {
     let member = crate::GUILD.member(&ctx.http, interaction.user.id).await?;
 

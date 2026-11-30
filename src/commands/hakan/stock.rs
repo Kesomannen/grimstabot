@@ -32,7 +32,7 @@ pub fn register() -> CreateCommand {
         .add_integration_type(InstallationContext::User)
 }
 
-#[tracing::instrument]
+#[tracing::instrument(skip(interaction, ctx, state))]
 pub async fn run(
     interaction: &CommandInteraction,
     ctx: &Context,

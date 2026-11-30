@@ -2,7 +2,7 @@ use std::{cmp::Ordering, collections::HashMap, fmt::Display, future::Future};
 
 use anyhow::{anyhow, Result};
 use itertools::Itertools;
-use tracing::{error, info};
+use tracing::error;
 
 use crate::AppState;
 

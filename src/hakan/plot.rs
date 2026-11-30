@@ -18,9 +18,9 @@ pub async fn create_total(state: &AppState, keep: bool) -> Result<String> {
     let path = get_path().await?;
     let reports = super::db::reports(state).await?;
 
-    let last = reports.iter().last().unwrap();
+    let last = reports.iter().last();
 
-    let color = if reports[0].price > last.price {
+    let color = if last.is_none_or(|l| reports[0].price > l.price) {
         GREEN
     } else {
         RED
@@ -187,7 +187,7 @@ async fn upload(path: impl AsRef<Path>, state: &AppState, keep: bool) -> Result<
     let storage_key = format!("plots/{file_name}");
 
     let data = tokio::fs::read(&path).await?;
-    state.storage.upload(&storage_key, data, true).await?;
+    state.storage.upload(&storage_key, data).await?;
 
     if !keep {
         tokio::fs::remove_file(path).await?;

@@ -1,9 +1,7 @@
 use std::collections::HashMap;
 
-use anyhow::{anyhow, bail, Context, Result};
+use anyhow::{bail, Result};
 use convert_case::Casing;
-use itertools::Itertools;
-use scraper::{Html, Selector};
 use serde::{Deserialize, Serialize};
 
 use crate::AppState;

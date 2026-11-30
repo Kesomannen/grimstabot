@@ -12,6 +12,8 @@ struct Response {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct Results {
     count: u32,
     facets: Vec<serde_json::Value>,
@@ -20,6 +22,7 @@ struct Results {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct Product {
     id: String,
     #[serde(rename = "type")]
@@ -67,6 +70,7 @@ struct Product {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct NavCategory {
     code: String,
     name: String,
@@ -75,6 +79,7 @@ struct NavCategory {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct AccreditedTag {
     code: String,
     description: Option<String>,
@@ -84,6 +89,7 @@ struct AccreditedTag {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct PriceData {
     b2c_price: f64,
     b2b_price: f64,
@@ -91,6 +97,7 @@ struct PriceData {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct Vat {
     code: String,
     value: f64,
@@ -99,6 +106,7 @@ struct Vat {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct LocalProduct {
     code: String,
     description: String,
@@ -108,18 +116,21 @@ struct LocalProduct {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct NutrientBasis {
     quantity: Option<f64>,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct PharmaceuticalData {
     is_pharmaceutical: bool,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct NutrientLink {
     amount: Vec<String>,
     description: String,
@@ -128,12 +139,14 @@ struct NutrientLink {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct NutrientInfo {
     header: NutrientHeader,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct NutrientHeader {
     nutrient_basis_quantity: f64,
     nutrient_basis_quantity_type: Option<String>,
@@ -142,6 +155,7 @@ struct NutrientHeader {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct Unit {
     code: String,
     value: String,
@@ -149,6 +163,7 @@ struct Unit {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct CountryCode {
     code: String,
     value: String,
@@ -156,18 +171,21 @@ struct CountryCode {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct ConsumerInstructions {
     storage_instructions: String,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct SustainabilityInfo {
     product_score: Vec<SustainabilityScore>,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct SustainabilityScore {
     score: Option<f64>,
     param: String,
@@ -176,6 +194,7 @@ struct SustainabilityScore {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct Request {
     attribute: RequestAttribute,
     results_options: ResultsOptions,
@@ -183,6 +202,7 @@ struct Request {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct RequestAttribute {
     name: String,
     value: String,
@@ -190,6 +210,7 @@ struct RequestAttribute {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct ResultsOptions {
     skip: u32,
     take: u32,
@@ -198,12 +219,14 @@ struct ResultsOptions {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct SortBy {
     order: SortOrder,
     attribute_name: String,
 }
 
 #[derive(Debug, Serialize)]
+#[allow(dead_code)]
 enum SortOrder {
     #[serde(rename = "asc")]
     Ascending,

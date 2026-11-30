@@ -14,11 +14,11 @@ const WR_TIME: &str = "5:59";
 const WR_AUTHOR: &str = "Bo, Bertil och Sixten Rodin";
 const WR_DATE: u64 = 1749463200;
 
-#[tracing::instrument]
+#[tracing::instrument(skip_all)]
 pub async fn run(
     interaction: &CommandInteraction,
     ctx: &Context,
-    state: &AppState,
+    _state: &AppState,
 ) -> anyhow::Result<()> {
     let embed = CreateEmbed::new()
         .title("🍰 Nuvarande håkanrekordet 💨")

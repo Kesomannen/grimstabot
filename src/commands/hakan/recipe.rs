@@ -31,11 +31,11 @@ Gärna med en klick vispgrädde till.
 
 Njut 😋";
 
-#[tracing::instrument]
+#[tracing::instrument(skip_all)]
 pub async fn run(
     interaction: &CommandInteraction,
     ctx: &Context,
-    state: &AppState,
+    _state: &AppState,
 ) -> anyhow::Result<()> {
     interaction
         .create_response(

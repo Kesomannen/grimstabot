@@ -10,7 +10,7 @@ use crate::AppState;
 pub const CHANNEL: ChannelId = ChannelId::new(1359621010726326432);
 pub const PING_ROLE: RoleId = RoleId::new(1359807749780930570);
 
-#[tracing::instrument]
+#[tracing::instrument(skip(http, state))]
 pub async fn send(http: &Http, state: &AppState) -> Result<Message> {
     let report = super::create_report(state).await?;
     let last_report = super::db::last_products(state).await?;

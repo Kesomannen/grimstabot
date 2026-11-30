@@ -32,14 +32,8 @@ async fn main() {
         .build()
         .expect("failed to build reqwest");
 
-    let api_key = env::var("SUPABASE_API_KEY").expect("SUPABASE_API_KEY must be set");
-
-    let storage = grimstabot::storage::Client::new(
-        "grimstabot".into(),
-        api_key.into(),
-        "https://fmqmtfvzpddscjxkntgn.supabase.co/storage/v1".into(),
-        http.clone(),
-    );
+    let storage = grimstabot::storage::Client::from_env()
+        .expect("failed to create S3 storage client");
 
     let state = grimstabot::AppState::new(db, storage, http);
 

@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: grimstabot-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: grimstabot
+      POSTGRES_PASSWORD: grimstabot
+      POSTGRES_DB: grimstabot
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grimstabot -d grimstabot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:

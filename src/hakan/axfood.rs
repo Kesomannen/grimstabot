@@ -19,6 +19,7 @@ struct Response {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct Product {
     potential_promotions: Vec<Promotion>,
     inactive_potential_promotions: Vec<Promotion>,
@@ -46,6 +47,7 @@ struct Product {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct Promotion {
     code: String,
     applied: bool,
@@ -65,6 +67,7 @@ struct Promotion {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct Price {
     currency_iso: String,
     value: f64,
@@ -76,6 +79,7 @@ struct Price {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct PromotionTheme {
     code: String,
     visible: Option<bool>,
@@ -83,6 +87,7 @@ struct PromotionTheme {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct Image {
     image_type: String,
     format: String,
@@ -92,6 +97,7 @@ struct Image {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct ProductBasketType {
     code: String,
     #[serde(rename = "type")]
@@ -100,6 +106,7 @@ struct ProductBasketType {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct Sort {
     code: String,
     name: String,
@@ -108,6 +115,7 @@ struct Sort {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct Pagination {
     page_size: u32,
     current_page: u32,
@@ -120,6 +128,7 @@ struct Pagination {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct Facet {
     code: String,
     name: String,
@@ -132,6 +141,7 @@ struct Facet {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct FacetValue {
     code: String,
     name: String,
@@ -142,6 +152,7 @@ struct FacetValue {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct FacetQuery {
     url: String,
     query: FacetQueryValue,
@@ -149,6 +160,7 @@ struct FacetQuery {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct FacetQueryValue {
     value: String,
     filter_queries: Vec<String>,
@@ -158,6 +170,7 @@ struct FacetQueryValue {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct CategoryInfo {
     code: String,
     name: String,
