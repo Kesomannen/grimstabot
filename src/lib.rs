@@ -20,11 +20,22 @@ pub struct AppState {
     db: sqlx::PgPool,
     storage: storage::Client,
     http: reqwest::Client,
+    voice: Arc<songbird::Songbird>,
 }
 
 impl AppState {
-    pub fn new(db: sqlx::PgPool, storage: storage::Client, http: reqwest::Client) -> Self {
-        Self { db, storage, http }
+    pub fn new(
+        db: sqlx::PgPool,
+        storage: storage::Client,
+        http: reqwest::Client,
+        voice: Arc<songbird::Songbird>,
+    ) -> Self {
+        Self {
+            db,
+            storage,
+            http,
+            voice,
+        }
     }
 }
 
@@ -48,6 +59,9 @@ impl EventHandler for Bot {
             commands::hakan::role::register(),
             commands::hakan::recipe::register(),
             commands::hakan::wr::register(),
+            commands::voice::join::register(),
+            commands::voice::leave::register(),
+            commands::voice::play::register(),
         ];
 
         /*
@@ -80,6 +94,9 @@ impl EventHandler for Bot {
                 "håkanroll" => commands::hakan::role::run(&command, &ctx, &self.state).await,
                 "håkanrecept" => commands::hakan::recipe::run(&command, &ctx, &self.state).await,
                 "håkanrekord" => commands::hakan::wr::run(&command, &ctx, &self.state).await,
+                "join" => commands::voice::join::run(&command, &ctx, &self.state).await,
+                "leave" => commands::voice::leave::run(&command, &ctx, &self.state).await,
+                "play" => commands::voice::play::run(&command, &ctx, &self.state).await,
                 _ => Err(anyhow!("unknown command name")),
             };
 

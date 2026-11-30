@@ -3,6 +3,10 @@ use std::env;
 use grimstabot::hakan;
 use itertools::Itertools;
 use serenity::all::GatewayIntents;
+use songbird::{
+    driver::{DecodeConfig, DecodeMode},
+    SerenityInit,
+};
 use sqlx::PgPool;
 use tracing::info;
 
@@ -32,10 +36,14 @@ async fn main() {
         .build()
         .expect("failed to build reqwest");
 
-    let storage = grimstabot::storage::Client::from_env()
-        .expect("failed to create S3 storage client");
+    let storage =
+        grimstabot::storage::Client::from_env().expect("failed to create S3 storage client");
 
-    let state = grimstabot::AppState::new(db, storage, http);
+    let voice = songbird::Songbird::serenity_from_config(
+        songbird::Config::default().decode_mode(DecodeMode::Decode(DecodeConfig::default())),
+    );
+
+    let state = grimstabot::AppState::new(db, storage, http, voice.clone());
 
     if env::args().nth(1).as_deref() == Some("--test") {
         let report = hakan::create_report(&state).await.unwrap();
@@ -57,10 +65,11 @@ async fn main() {
         let bot = grimstabot::Bot::new(state);
 
         let token = env::var("DISCORD_TOKEN").expect("DISCORD_TOKEN must be set");
-        let intents = GatewayIntents::non_privileged();
+        let intents = GatewayIntents::non_privileged() | GatewayIntents::GUILD_VOICE_STATES;
 
         let mut client = serenity::Client::builder(token, intents)
             .event_handler(bot)
+            .register_songbird_with(voice)
             .await
             .expect("error while starting client");
 
