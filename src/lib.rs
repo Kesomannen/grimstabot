@@ -1,26 +1,30 @@
 use std::sync::Arc;
 
-use anyhow::{anyhow, Result};
+use anyhow::Result;
 use serenity::{
     all::{
-        Color, Context, CreateEmbed, EditInteractionResponse, EventHandler, GuildId, Http,
-        Interaction, Ready,
+        Builder, Color, Context, CreateEmbed, EditInteractionResponse, EventHandler, GuildId, Http,
+        Interaction, Message, Ready, UserId,
     },
     async_trait,
 };
 use tokio_cron_scheduler::{Job, JobScheduler};
 use tracing::{error, info};
 
+use crate::commands::CommandContext;
+
 mod commands;
 pub mod hakan;
 pub mod storage;
+pub mod voice;
 
 #[derive(Debug, Clone)]
 pub struct AppState {
     db: sqlx::PgPool,
     storage: storage::Client,
     http: reqwest::Client,
-    voice: Arc<songbird::Songbird>,
+    voice: voice::Voice,
+    chat: voice::chat::Chat,
 }
 
 impl AppState {
@@ -28,13 +32,15 @@ impl AppState {
         db: sqlx::PgPool,
         storage: storage::Client,
         http: reqwest::Client,
-        voice: Arc<songbird::Songbird>,
+        voice: voice::Voice,
+        chat: voice::chat::Chat,
     ) -> Self {
         Self {
             db,
             storage,
             http,
             voice,
+            chat,
         }
     }
 }
@@ -50,71 +56,79 @@ impl Bot {
 }
 
 const GUILD: GuildId = GuildId::new(916599635001368616);
+const USER: UserId = UserId::new(1278772680505688217);
 
 #[async_trait]
 impl EventHandler for Bot {
     async fn ready(&self, ctx: Context, ready: Ready) {
-        let commands = vec![
-            commands::hakan::stock::register(),
-            commands::hakan::role::register(),
-            commands::hakan::recipe::register(),
-            commands::hakan::wr::register(),
-            commands::voice::join::register(),
-            commands::voice::leave::register(),
-            commands::voice::play::register(),
-        ];
-
-        /*
-        let global_commands = Command::get_global_commands(&ctx.http).await.unwrap();
-
-        for command in global_commands {
-            if let Err(err) = Command::delete_global_command(&ctx.http, command.id).await {
-                error!("failed to register command: {err}");
-            }
-        }
-        */
-
+        let commands = commands::commands().list().map(|c| c.create()).collect();
         GUILD.set_commands(&ctx.http, commands).await.unwrap();
 
         if let Err(err) = setup_hakan_chron_job(ctx.http.clone(), self.state.clone()).await {
             error!("failed to start hakan chron job: {err:#}");
         }
 
-        //hakan::update::send(&ctx.http, &self.state).await.unwrap();
-
         info!(username = ready.user.name, "ready");
     }
 
     async fn interaction_create(&self, ctx: Context, interaction: Interaction) {
-        if let Interaction::Command(command) = interaction {
-            info!(name = command.data.name, "received command interaction");
+        let Interaction::Command(command) = interaction else {
+            return;
+        };
 
-            let res = match command.data.name.as_str() {
-                "håkankurs" => commands::hakan::stock::run(&command, &ctx, &self.state).await,
-                "håkanroll" => commands::hakan::role::run(&command, &ctx, &self.state).await,
-                "håkanrecept" => commands::hakan::recipe::run(&command, &ctx, &self.state).await,
-                "håkanrekord" => commands::hakan::wr::run(&command, &ctx, &self.state).await,
-                "join" => commands::voice::join::run(&command, &ctx, &self.state).await,
-                "leave" => commands::voice::leave::run(&command, &ctx, &self.state).await,
-                "play" => commands::voice::play::run(&command, &ctx, &self.state).await,
-                _ => Err(anyhow!("unknown command name")),
-            };
+        info!(name = command.data.name, "received command interaction");
 
-            if let Err(err) = res {
-                error!("failed to handle command: {err:#}");
+        let name = command.data.name.clone();
+        let token = command.token.clone();
+        let command_ctx = CommandContext::new(command, ctx.clone(), self.state.clone());
 
-                let response = CreateEmbed::new()
-                    .color(Color::RED)
-                    .title("An error occured!")
-                    .description(format!("`{err:#}`"));
+        let res = commands::commands().run(&name, command_ctx).await;
 
-                command
-                    .edit_response(
-                        &ctx.http,
-                        EditInteractionResponse::new().add_embed(response),
-                    )
-                    .await
-                    .ok();
+        if let Err(err) = res {
+            error!("failed to handle command: {err:#}");
+
+            let response = CreateEmbed::new()
+                .color(Color::RED)
+                .title("An error occured!")
+                .description(format!("`{err:#}`"));
+
+            EditInteractionResponse::new()
+                .add_embed(response)
+                .execute(&ctx.http, &token)
+                .await
+                .ok();
+        }
+    }
+
+    async fn message(&self, ctx: Context, msg: Message) {
+        if msg.author.bot {
+            return;
+        }
+
+        if !msg.content.to_lowercase().contains("jarvis") && !msg.mentions_user_id(USER) {
+            return;
+        }
+
+        let name = msg
+            .author
+            .global_name
+            .as_deref()
+            .unwrap_or(&msg.author.name);
+
+        let typing = msg.channel_id.start_typing(&ctx.http);
+
+        let res = self.state.chat.ask(msg.author.id, name, &msg.content).await;
+
+        typing.stop();
+
+        match res {
+            Ok(response) => {
+                if let Err(err) = msg.reply(&ctx.http, response).await {
+                    error!("failed to reply to message: {err:#}");
+                }
+            }
+            Err(err) => {
+                error!("failed to get response from chat: {err:#}");
             }
         }
     }
